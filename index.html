@@ -41,6 +41,7 @@ button:focus-visible{outline:3px solid #6b1d45;outline-offset:4px}
 .lid em:first-of-type{left:0;transform-origin:left}.lid em+em{left:50%;transform-origin:right}
 .o3.open em:first-of-type{transform:rotateY(-125deg)}.o3.open em+em{transform:rotateY(125deg)}
 .o4.open>.lid{transform:translateX(calc(var(--s)*1.25)) translateY(calc(var(--s)*.9)) translateZ(calc(var(--s)/-2)) rotateX(90deg) rotateZ(35deg);transition:transform .9s cubic-bezier(.5,0,.8,.6)}
+.scene.air>i.d{opacity:0;transition:none}
 #paper{position:relative;transform-style:preserve-3d;transform:rotateX(22deg);cursor:pointer}
 .sheet,.flap{position:absolute;left:0;top:0;background:linear-gradient(135deg,#fff,#ffeaf3);border:1px solid #f3b6d0;box-shadow:0 6px 14px #6b1d4530}
 .flap{transform-style:preserve-3d}
@@ -110,7 +111,7 @@ function showBox(i, b, r = -32){
     // the next box rises out from inside this one
     const S = size(i), H = S * .75, n = i < 4 ? size(i+1) : S * .5;
     const kid = i < 4 ? makeBox(i+1) : document.createElement('div');
-    kid.className += ' inner';
+    kid.className += ' inner air';
     if (i === 4) kid.style.cssText = `width:${n}px;height:${n*.7}px;background:#fffafc;border:2px solid #f3b6d0`;
     kid.style.left = (S-n)/2 + 'px';
     kid.style.top = H - n*.75 + 'px';
@@ -122,10 +123,12 @@ function showBox(i, b, r = -32){
     if (i === 4) return showPaper();
     const next = makeBox(i+1);
     next.style.animation = 'none';
+    next.classList.add('air');
     next.style.setProperty('--r', r + 'deg');
     stage.replaceChildren(next);
     const t = 'rotateX(-28deg) rotateY(' + r + 'deg)';
-    next.animate([{transform:`translateY(${(n*.375 - n*.75 + H/2 - up) * .88}px) ${t}`},{transform:`translateY(0) ${t}`}], {duration:600,easing:'cubic-bezier(.3,1.4,.5,1)'});
+    const drop = next.animate([{transform:`translateY(${(n*.375 - n*.75 + H/2 - up) * .88}px) ${t}`},{transform:`translateY(0) ${t}`}], {duration:600,easing:'cubic-bezier(.3,1.4,.5,1)'});
+    drop.finished.then(() => next.classList.remove('air'));
     showBox(i+1, next, r);
   };
   b.onpointerdown = e => { x0 = e.clientX; from = r; moved = false; b.setPointerCapture(e.pointerId); };
